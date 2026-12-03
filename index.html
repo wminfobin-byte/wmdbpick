@@ -1473,6 +1473,20 @@ var KR_HOLIDAYS=[
 ];
 // 공휴일 조회용 Set (레코드 15만 건 순회 중 배열 indexOf 선형 탐색을 피하기 위함)
 var KR_HOLI_SET=new Set(KR_HOLIDAYS);
+// 공휴일 자동 갱신(2026-12-03): cms_auto가 공공데이터포털 특일정보에서 받아 올리는 공용 파일을 읽어 위 목록에 더한다(5/1 노동절 포함).
+// 지난번 받은 목록을 먼저 넣고(바로 반영), 새 날이 생기면 화면을 다시 계산한다. 못 읽으면 위 목록만 쓴다.
+var SHARED_HOLIDAYS_URL='https://wminfobin-byte.github.io/wm_worklog/holidays.json';
+(function(){
+    try{var c=JSON.parse(localStorage.getItem('shared_holidays_v1')||'null');if(c&&Array.isArray(c.dates))c.dates.forEach(function(d){KR_HOLI_SET.add(d);});}catch(e){}
+    if(typeof fetch!=='function')return;
+    fetch(SHARED_HOLIDAYS_URL,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        var ds=Object.keys((j&&j.items)||{});if(!ds.length)return;
+        var added=ds.filter(function(d){return !KR_HOLI_SET.has(d);});
+        ds.forEach(function(d){KR_HOLI_SET.add(d);});
+        try{localStorage.setItem('shared_holidays_v1',JSON.stringify({dates:ds,at:Date.now()}));}catch(e){}
+        if(added.length){console.log('[공휴일] 새로 반영:',added);if(typeof allData!=='undefined'&&allData.length&&typeof updateAll==='function')updateAll();}
+    }).catch(function(e){console.warn('[공휴일] 공용 파일 조회 실패',e);});
+})();
 // 레코드가 평일(월~금) 공휴일에 속하는지 — 유입일 / 배치일 기준
 function recInflowHoli(d){return d.dayOfWeek>=1&&d.dayOfWeek<=5&&KR_HOLI_SET.has(d.dateStr);}
 function recBatchHoli(d){return d.batchDayOfWeek>=1&&d.batchDayOfWeek<=5&&KR_HOLI_SET.has(d.batchDate);}
