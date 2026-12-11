@@ -1,0 +1,18 @@
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/
+
+# 업무용 엑셀(직원 이름 포함) — 공개 저장소에 올리지 않음. 양식 파일만 예외
+*.xlsx
+*.xls
+~$*
+!yesang_template.xlsx
+
+# 네이버 부킹 광고비 규칙 원본 (사내 정보, 로컬 보관)
+네이버_부킹_광고비_규칙.md
+성과보고 양식.txt
+
+# 토큰 (커밋 금지)
+DB_pick_token.txt

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WM DB 분배 허브로 옮겼습니다</title>
+<link rel="icon" type="image/svg+xml" href="https://wminfobin-byte.github.io/wm_dbhub/favicon.svg">
+<!-- 바꾸는 날(wm_dbhub/docs/swap-day.md) 옛 WM DB 유입 예상 대시보드 주소의 index.html로 올리는 안내 페이지. 데이터를 읽지 않는다.
+     값은 허브 tokens.css와 같은 이름(이 레포에서 허브 파일을 부르지 않게 안에 둔다). 넘길 곳은 wm_dbhub/tools/swap/map.mjs와 같아야 한다(tests/swap.test.mjs). -->
+<style>
+:root { --bg: #f3f5f9; --card: #fff; --ink: #111827; --sub: #6b7280; --line: #e5e7eb; --pri: #2f5bea; --pri-d: #2349c7;
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06); --r: 12px;
+  --font: 'Noto Sans KR', sans-serif; --fs-body: 13px; --fs-title: 17px; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); }
+.move { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 28px 32px; max-width: 440px; }
+.move h1 { font-size: var(--fs-title); margin: 0 0 8px; }
+.move p { margin: 0 0 14px; line-height: 1.6; word-break: keep-all; }
+.move .sub { color: var(--sub); margin: 0; }
+.move .url { display: block; overflow-wrap: anywhere; }
+.go { display: inline-block; background: var(--pri); color: var(--card); text-decoration: none; border-radius: 8px; padding: 8px 18px; font-weight: 600; }
+.go:hover, .go:focus-visible { background: var(--pri-d); }
+.go:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="move">
+  <h1>이 화면은 WM DB 분배 허브로 옮겼습니다.</h1>
+  <p>WM DB 유입 예상 대시보드는 이제 허브 안에 있습니다. 3초 뒤 허브로 넘어갑니다.</p>
+  <p><a id="go" class="go" href="https://wminfobin-byte.github.io/wm_dbhub/">허브 열기</a></p>
+  <p class="sub">즐겨찾기도 새 주소로 바꿔 주세요.<span class="url">https://wminfobin-byte.github.io/wm_dbhub/</span></p>
+</main>
+<script>
+(function () {
+  var HUB_URL = 'https://wminfobin-byte.github.io/wm_dbhub/';
+  var MAP = {"analysis": "#/forecast/analysis", "prediction": "#/forecast/prediction", "share": "#/forecast/share", "workstatus": "#/forecast/workstatus"};
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var tab = new URLSearchParams(location.search || '').get('tab') || String(location.hash || '').replace(/^#\/?/, '');
+  var to = HUB_URL + (own(MAP, tab) ? MAP[tab] : '#/home');
+  document.getElementById('go').href = to;
+  setTimeout(function () { location.replace(to); }, 3000);
+})();
+</script>
+</body>
+</html>

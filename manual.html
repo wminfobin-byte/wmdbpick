@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DB 유입 예상 대시보드 사용설명서</title>
+<style>
+:root{--navy:#1a237e;--blue:#1565c0;--blue-pale:#e3f2fd;--orange:#e65100;--orange-pale:#fff3e0;--green:#2e7d32;--green-pale:#e8f5e9;--red:#c62828;--red-pale:#ffebee;--gray:#f5f6f8;--line:#e0e3e8;--text:#263238;--sub:#607d8b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--text);background:#fff;line-height:1.7;font-size:15px}
+header{background:var(--navy);color:#fff;padding:18px 28px}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:4px 0 0;font-size:0.85rem;opacity:.75}
+.wrap{display:flex;max-width:1200px;margin:0 auto}
+nav{width:240px;flex-shrink:0;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;padding:20px 12px 40px 20px;border-right:1px solid var(--line);font-size:0.85rem}
+nav a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px}
+nav a:hover{background:var(--gray)}
+nav a.sub{padding-left:20px;color:var(--sub);font-size:0.8rem}
+nav .print{margin-top:14px;display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:#fff;font-size:0.8rem}
+main{flex:1;min-width:0;padding:24px 36px 80px}
+h2{color:var(--navy);border-bottom:2px solid var(--navy);padding-bottom:6px;margin-top:44px;font-size:1.25rem}
+h2:first-child{margin-top:0}
+h3{color:var(--blue);margin-top:28px;font-size:1.05rem}
+h4{margin:18px 0 6px;font-size:0.95rem}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:0.88rem}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--gray);font-weight:600;white-space:nowrap}
+code{background:var(--gray);padding:1px 6px;border-radius:4px;font-size:0.85em}
+.btn{display:inline-block;background:var(--navy);color:#fff;border-radius:5px;padding:0 7px;font-size:0.82em;font-weight:600;white-space:nowrap}
+.btn.g{background:var(--green)}.btn.o{background:var(--orange)}.btn.b{background:var(--blue)}.btn.gr{background:#78909c}
+.box{border-radius:8px;padding:10px 14px;margin:12px 0;font-size:0.9rem}
+.tip{background:var(--blue-pale);border-left:4px solid var(--blue)}
+.warn{background:var(--orange-pale);border-left:4px solid var(--orange)}
+.danger{background:var(--red-pale);border-left:4px solid var(--red)}
+.ok{background:var(--green-pale);border-left:4px solid var(--green)}
+ol.steps{counter-reset:s;list-style:none;padding-left:0}
+ol.steps>li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px dashed var(--line)}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:0.8rem;display:flex;align-items:center;justify-content:center}
+.formula{font-family:Consolas,monospace;background:var(--gray);border-radius:8px;padding:10px 14px;font-size:0.85rem;white-space:pre-wrap}
+@media (max-width:860px){nav{display:none}main{padding:18px 16px 60px}}
+@media print{nav,header .noprint{display:none}main{padding:0}h2{page-break-before:auto}body{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>WM DB 유입 예상 대시보드 — 사용설명서</h1>
+  <p>영업관리팀 인수인계용 · 대시보드 주소 <b>https://wminfobin-byte.github.io/wmdbpick/</b> · 2026-12 기준</p>
+</header>
+<div class="wrap">
+<nav>
+  <a href="#intro"><b>0. 이 대시보드는</b></a>
+  <a href="#setup"><b>1. 처음 쓰는 사람 준비</b></a>
+  <a href="#weekly"><b>2. 매주 하는 일 (순서)</b></a>
+  <a href="#header"><b>3. 상단 버튼</b></a>
+  <a class="sub" href="#fsauto">공용폴더 자동 불러오기</a>
+  <a class="sub" href="#upload">데이터 업로드 (3종)</a>
+  <a class="sub" href="#sync">동기화</a>
+  <a href="#analysis"><b>4. 유입 분석 탭</b></a>
+  <a href="#pred"><b>5. 차주 예상 탭</b></a>
+  <a class="sub" href="#pred-cutoff">기준 마지막 일자</a>
+  <a class="sub" href="#pred-week">이번 주 일일 보정</a>
+  <a class="sub" href="#pred-days">분배일·공휴일</a>
+  <a class="sub" href="#pred-adjust">수동 조정</a>
+  <a class="sub" href="#pred-sched">타임보드/스페셜 스케줄</a>
+  <a class="sub" href="#pred-booking">부킹 파일로 등록</a>
+  <a class="sub" href="#pred-tier">계열별 분배 설정·학습</a>
+  <a class="sub" href="#pred-down">다운로드 3종</a>
+  <a href="#share"><b>6. DB 예상 탭 (공유)</b></a>
+  <a href="#ws"><b>7. 근무현황 탭</b></a>
+  <a class="sub" href="#ws-holiday">휴일 근무 준비</a>
+  <a class="sub" href="#ws-files">휴일 파일 준비 (4종)</a>
+  <a href="#rules"><b>8. 계산 규칙 요약</b></a>
+  <a href="#faq"><b>9. 자주 생기는 문제</b></a>
+  <a href="#admin"><b>10. 관리자용 (유지보수)</b></a>
+  <span class="print" onclick="window.print()">인쇄 / PDF 저장</span>
+</nav>
+<main>
+
+<h2 id="intro">0. 이 대시보드는</h2>
+<p>CMS에서 받은 DB 엑셀로 <b>다음 주(토~금) DB 유입량을 예측</b>하고, 그 예측으로 <b>등급별·계열별 1인 분배 수량</b>과 <b>주간 예상표</b>를 만드는 도구입니다. 휴일 근무 인원 관리(근무현황 탭)도 같이 합니다.</p>
+<table>
+  <tr><th>데이터는 어디에?</th><td>브라우저 안(IndexedDB)에 저장되고, <span class="btn g">동기화</span>를 누르면 GitHub(<code>wminfobin-byte/wmdbpick</code> 레포의 <code>data.json</code>)에 올라갑니다. 다른 PC·다른 사람은 페이지를 열 때 그 파일을 받아옵니다.</td></tr>
+  <tr><th>고객 정보</th><td>DB 엑셀은 브라우저 안에서만 처리합니다. 동기화되는 건 집계에 필요한 값(날짜·매체코드·DB 유형 등)입니다.</td></tr>
+  <tr><th>로그인 없이</th><td><b>DB 예상</b> 탭(공유 화면)만 보입니다. 상담 팀장 등에게 공유할 때 이 화면을 씁니다.</td></tr>
+  <tr><th>로그인하면</th><td>유입 분석 · 차주 예상 · 근무현황 탭과 <span class="btn">데이터 업로드</span>, <span class="btn g">동기화</span>가 보입니다.</td></tr>
+</table>
+
+<h2 id="setup">1. 처음 쓰는 사람 준비</h2>
+<ol class="steps">
+  <li><b>로그인</b> — 우측 상단 <span class="btn gr">로그인</span>. 계정은 전임자 또는 팀장에게 받습니다. 한 번 로그인하면 그 브라우저가 기억합니다.</li>
+  <li><b>GitHub 토큰 넣기</b> — 처음 <span class="btn g">동기화</span>를 누르면 토큰 입력창이 뜹니다. <code>wminfobin-byte</code> GitHub 계정에서 GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token → <b>repo</b> 권한 체크로 만든 토큰을 붙여넣습니다. 브라우저마다 한 번씩 필요합니다.</li>
+  <li><b>데이터 확인</b> — 페이지를 열면 GitHub의 최신 데이터를 자동으로 받아옵니다. 상단 회색 글씨 <code>158,701건 | 84일 | 근태 2026-11</code>처럼 DB 건수·기간·근태 달이 보이면 정상입니다.</li>
+</ol>
+<div class="box danger"><b>토큰·비밀번호는 메신저·메일·파일에 남기지 마세요.</b> 토큰이 새면 누구나 데이터를 덮어쓸 수 있습니다. 퇴사·이동 시에는 토큰을 GitHub에서 삭제(Revoke)하고 새로 만드세요.</div>
+
+<h2 id="weekly">2. 매주 하는 일 (순서)</h2>
+<p>보통 목·금요일에 다음 주(토~금) 예상을 만듭니다. 아래 순서대로 하면 됩니다.</p>
+<ol class="steps">
+  <li><b>DB수·근태 확인</b> — 공용폴더가 연결돼 있으면 <b>페이지를 열 때 자동으로</b> 들어옵니다(30분마다 다시 확인). <span class="btn">데이터 업로드</span> 창 맨 위에 "공용폴더 연결됨 · 확인 시각"이 보이면 정상. 연결이 안 됐거나 직접 올릴 때는 → <a href="#upload">3. 데이터 업로드</a></li>
+  <li><b>예상 기준 마지막 일자 확인</b> — 차주 예상 탭 맨 위 <code>예상 기간</code>이 원하는 주인지 확인. 다음 주 예상이면 <b>자동</b>, 이번 주 예상을 고치러 왔으면 <b>지난 금요일(또는 마지막 작성일)</b>로 고정. → <a href="#pred-cutoff">기준 마지막 일자</a></li>
+  <li><b>분배일·공휴일 확인</b> — 요일 토글에서 일요일 OFF, 평일 공휴일 영업 여부 확인. → <a href="#pred-days">5. 분배일</a></li>
+  <li><b>타임보드/스페셜 스케줄 등록</b> — 네이버 부킹 파일을 <span class="btn g">네이버 부킹 파일 올리기</span>에 올려 차주 슬롯 등록 → 각 줄 <b>수정</b>에서 DB 종류별 비중 입력. → <a href="#pred-booking">부킹 파일로 등록</a></li>
+  <li><b>수동 조정</b> — 체감상 많거나 적을 것 같으면 <b>수동 조정</b>에서 % 또는 주 총량 오프셋. → <a href="#pred-adjust">수동 조정</a></li>
+  <li><b>결과 확인</b> — 차주 종합 예상 / 계열별 예상 / 1인 분배 표를 훑어보고 이상한 숫자가 없는지 확인.</li>
+  <li><b>주간 예상표 받기</b> — <span class="btn o">주간 예상표 (양식)</span> → <code>N월 N주 계산 - 예상.xlsx</code>. 필요하면 엑셀에서 손으로 수정.</li>
+  <li><b>동기화</b> — <span class="btn g">동기화</span>. 공유 화면(DB 예상 탭)에 반영됩니다.</li>
+  <li><b>(다음 주) 학습</b> — 손으로 고친 예상 파일을 <b>계열별 분배 설정 → 예상 파일 올려 학습</b>에 올리기. 다음 주 1인 분배가 그 수량 패턴을 따라갑니다. → <a href="#pred-tier">학습</a></li>
+</ol>
+<div class="box tip">휴일(토·일·공휴일) 근무가 있는 주에는 <a href="#ws-holiday">7. 근무현황 → 휴일 근무 준비</a>도 같이 합니다.</div>
+
+<h2 id="header">3. 상단 버튼</h2>
+<h3 id="fsauto">공용폴더 자동 불러오기</h3>
+<p>공용폴더 <code>Y:\700_영업관리실\04_영업관리실 성과\09_WM_데일리 성과 RAW</code>에 매일 쌓이는 파일을 자동으로 가져옵니다(크롬·엣지).</p>
+<table>
+  <tr><th>가져오는 것</th><th>위치</th><th>규칙</th></tr>
+  <tr><td>DB수</td><td><code>1-2 고객관리 DB수\YYYY-MM\WM_고객관리_YYYY-MM-DD.xlsx</code></td><td>아직 안 들어온 날짜 파일만 (영업일 19~20시 생성)</td></tr>
+  <tr><td>근태</td><td><code>2-8 그룹표기엑셀\WM_근태보고_그룹_YYYYMM.xls</code></td><td>지금 근태보다 새로울 때만. <b>직접 올린 근태가 더 새로우면 그대로 둠</b></td></tr>
+</table>
+<ol class="steps">
+  <li><b>처음 한 번</b>: 우측 상단 <span class="btn o">공용폴더 연결</span>(또는 데이터 업로드 창 맨 위) → <code>09_WM_데일리 성과 RAW</code> 폴더 선택 → 읽기 허용.</li>
+  <li>그 다음부터는 로그인한 상태로 페이지를 열면 자동으로 불러오고, 열어 둔 동안 30분마다 다시 확인합니다. 새 데이터가 있으면 바로 동기화합니다.</li>
+  <li>브라우저를 껐다 켜면 크롬이 권한을 다시 물을 수 있습니다. 헤더에 <span class="btn o">공용폴더 권한 허용</span>이 보이면 한 번 눌러 주세요("방문할 때마다 허용"을 고르면 더 안 물어봅니다).</li>
+</ol>
+<div class="box tip">PC·브라우저마다 연결은 따로입니다. 자동 불러오기는 <b>로그인한 사람의 브라우저</b>에서만 돌고, 공유 화면만 보는 사람에겐 영향이 없습니다.</div>
+
+<h3 id="upload">데이터 업로드 (3종, 직접 올리기)</h3>
+<table>
+  <tr><th>칸</th><th>파일</th><th>방식</th><th>쓰는 곳</th></tr>
+  <tr><td><b>DB수</b></td><td>CMS 고객관리 <code>WM_고객관리_*.xlsx</code> (여러 개 가능)</td><td>누적 (같은 건 중복 제거)</td><td>모든 예측의 바탕</td></tr>
+  <tr><td><b>근태</b></td><td>근태보고 엑셀</td><td>덮어쓰기</td><td>분배 인원(등급별), 근무현황 탭 전체</td></tr>
+  <tr><td><b>실제 유입</b></td><td>실제 유입 엑셀 (C 유입일, D 이름, E 연령대, J 계열, M 브랜드, N DB타입, O 코드 …)</td><td>덮어쓰기</td><td>예상 vs 실제 비교, 연령대 분석</td></tr>
+</table>
+<ul>
+  <li>DB수 파일 목록은 평소엔 접혀 있고 <b>마지막 데이터 날짜</b>만 보입니다. 눌러서 펼치면 파일별 삭제(×)가 가능합니다.</li>
+  <li>DB 데이터는 <b>12주</b>, 실제 유입은 <b>2주</b>만 보관합니다. 오래된 건 자동 정리되고, <span class="btn gr">오래된 데이터 정리</span>로 바로 정리할 수도 있습니다(예상 수치에 영향 없음).</li>
+  <li><span class="btn" style="background:#c62828">전체 초기화</span>는 브라우저 데이터를 전부 지웁니다. 동기화하기 전이면 GitHub 데이터는 남아 있으므로 새로고침하면 다시 받아옵니다. <b>초기화 후 동기화를 누르면 GitHub도 비워지니 주의</b>하세요.</li>
+</ul>
+<p><b>DB 산정 기준</b>(자동): 매체코드 빈칸, OB명에 <code>관리자</code>, DB정보(P열)에 <code>IN</code>·<code>재콜</code> 또는 공란·<code>(재분배)</code>가 아닌 값, 매체코드에 <code>callback</code>·<code>tv_b</code>·<code>_h_</code> → 제외.</p>
+
+<h3 id="sync">동기화</h3>
+<ul>
+  <li><span class="btn g">동기화</span>를 누르면 GitHub에 올라가고 옆에 <code>최종 동기화 시각</code>이 바뀝니다. 버튼 앞 <b>●</b> 표시는 "아직 안 올린 변경이 있음"입니다.</li>
+  <li><b>5분마다 자동</b>으로도 올립니다(로그인 + 토큰이 있을 때). 다른 PC에서 올린 게 더 최신이면 조용히 받아옵니다.</li>
+  <li>여러 사람이 동시에 고치면 마지막에 올린 사람 것이 남습니다. 작업 전에 <b>새로고침</b>해서 최신을 받은 뒤 시작하세요.</li>
+</ul>
+<div class="box warn"><b>"원격에 더 최신 버전이 있습니다" 창이 뜨면</b> — [확인] = 내 변경으로 덮어쓰기, [취소] = 원격을 받고 <b>내 변경은 버림</b>. 다른 사람이 방금 올린 걸 모르면 [취소] 후 다시 작업하는 게 안전합니다.</div>
+
+<h2 id="analysis">4. 유입 분석 탭</h2>
+<p>올린 DB로 지난 유입을 봅니다. 예측의 근거를 확인할 때 씁니다.</p>
+<ul>
+  <li><b>일별 유입 추이 / 요일별 평균</b> — 최근 흐름과 요일 패턴</li>
+  <li><b>DB 종류별·매체 유형별 비중</b> — 영어·일본어·중국어·스페인어·프랑스어·톡이즈 / GFA·카카오·메타·GDN·당근·일반·타임보드·스페셜</li>
+  <li><b>DB종류별 매체별/요일별 평균 표</b></li>
+  <li><b>타임보드/스페셜 시간대별 평균</b> — 스케줄 예상 DB수 자동 계산의 근거</li>
+</ul>
+
+<h2 id="pred">5. 차주 예상 탭</h2>
+<p>차주 = <b>마지막 유입일 다음 날부터 돌아오는 토요일 ~ 금요일</b>. 데이터를 새로 올리면 자동으로 바뀝니다.</p>
+
+<h3 id="pred-cutoff">예상 기준 마지막 일자</h3>
+<p>데이터가 매일 자동으로 쌓이면, 월요일 데이터가 들어오는 순간 "차주"가 다음 주로 넘어갑니다. 이번 주 예상을 고치러 들어왔는데 아직 데이터가 쌓이지 않은 다음 주 예상이 보이는 걸 막으려고 기준일을 고를 수 있습니다.</p>
+<ul>
+  <li><b>자동</b>(기본): 가장 최근 데이터까지 사용. 차주 = 마지막 데이터 다음 날부터 돌아오는 토~금.</li>
+  <li><b>날짜 고정</b>: 그 날짜까지 데이터만으로 예상하고, 차주 = 그 다음 주. 목록에 날짜마다 "→ 차주 12/5~12/11"처럼 어느 주가 되는지 나옵니다. 예) 화요일에 이번 주(12/5~11) 예상을 고칠 때 → <b>12/4(금)</b> 선택.</li>
+  <li>고정 중에는 주황색 <code>기준일 고정 중</code> 표시와 <span class="btn gr">자동으로</span> 버튼이 보입니다. <b>동기화되므로 공유 화면(DB 예상 탭)도 같은 주를 보여 줍니다.</b> 다음 주 예상을 만들 때는 꼭 <b>자동</b>으로 돌려놓으세요.</li>
+  <li>기준일 뒤 데이터도 지워지지 않고 그대로 저장돼 있습니다. 예상 계산에서만 빠집니다.</li>
+  <li><b>마지막 날 빼고 계산</b>(체크박스): 그날 저녁 유입은 다음 날 DB수 파일에 들어오기 때문에, 가장 최근 날짜는 하루가 덜 찬 상태입니다(예: 월요일 유입이 534건만 잡힘). 켜면 그날을 평균에서 빼고 계산합니다. <b>차주 날짜는 바뀌지 않습니다.</b> 동기화되어 공유 화면도 같은 기준입니다.</li>
+</ul>
+
+<h3 id="pred-week">이번 주 일일 보정 (주 중간에 예상 고치기)</h3>
+<p>금요일에 만든 이번 주 예상을, 월·화에 DB가 예상보다 많거나 적게 들어왔을 때 고치는 모드입니다. 예전 <code>N월 N주 계산 - 감소.xlsx</code>(매일 시트를 복사해서 그날 보정하던 파일)를 대신합니다. 차주 예상 탭 위쪽에서 <b>[이번 주 일일 보정]</b>을 누르면 됩니다.</p>
+<table>
+  <tr><th>날</th><th>표에 들어가는 숫자</th><th>1인 분배</th></tr>
+  <tr><td>지난 날</td><td>비움(0)</td><td>없음 — 지나간 건 지나간 대로, 남은 날로 넘기지 않음</td></tr>
+  <tr><td><b>오늘</b></td><td>오전 = <b>실제로 분배한 수량 + 보류 DB</b> / 오후 = 실적이 있으면 실적, 없으면 예상</td><td>다시 계산</td></tr>
+  <tr><td>남은 날</td><td>어제까지 데이터로 다시 예상 × <b>급증 비율</b> (매체 칸마다 5 단위로 반올림)</td><td>다시 계산</td></tr>
+</table>
+<ol class="steps">
+  <li><b>오전 분배가 끝나면</b> CMS에서 그날 DB수를 받아 <b>시분초를 붙인 이름</b>(<code>WM_고객관리_2026-12-08_113000.xlsx</code>)으로 데이터 업로드에 올립니다. → "오늘 오전 실적: 있음 n건"으로 바뀝니다. 저녁의 하루 전체 파일은 공용폴더에서 자동으로 들어오고, 겹치는 DB는 한 번만 셉니다.</li>
+  <li><b>보류한 DB가 있으면</b> [보류 DB]를 펼쳐 <b>보류 RAW 파일에서 세기</b>로 CMS DB 목록 파일을 올리거나, 칸에 수량을 직접 넣습니다. 오늘 오전에 더해집니다(DB수 파일에는 분배한 DB만 있어서 보류분은 따로 넣어야 합니다). 이름·전화번호는 저장하지 않습니다.</li>
+  <li><b>급증 비율</b>: "이번 주 실적 ÷ 금요일 예상"을 DB 유형별로 계산해 남은 날에 곱합니다. 강도 50%면 실적이 20% 많을 때 남은 날 +10%. 체크를 끄면 비율 없이 다시 예상만 합니다. 더 올리고 싶으면 아래 [수동 조정]을 같이 씁니다.</li>
+  <li>결과를 확인하고 <span class="btn o">주간 예상표 (양식)</span>을 받거나 동기화합니다. <b>공유 화면도 같은 기준</b>이 됩니다.</li>
+  <li>다음 주 예상을 만들 때는 <b>[차주 예상]</b>으로 돌려놓습니다.</li>
+</ol>
+
+<h3 id="pred-days">분배일·공휴일 토글</h3>
+<ul>
+  <li>요일 버튼: 기본은 일요일만 OFF(분배 안 함). OFF인 날 유입은 다음 분배일로 넘어갑니다(이월).</li>
+  <li><b>평일 공휴일</b>은 기본 <b>영업</b>이고, DB량은 <b>그 요일 평일 예상의 50%</b>. 휴무로 바꾸면 그 50%가 다음 날로 이월됩니다.</li>
+  <li>공휴일 목록은 코드 안 <code>KR_HOLIDAYS</code>에 있습니다. → <a href="#admin">10. 매년 갱신 필요</a></li>
+</ul>
+
+<h3 id="pred-adjust">수동 조정</h3>
+<p>예측이 체감과 다를 때 DB 종류별로 <b>매우 감소 · 감소 · 보통 · 증가 · 매우 증가</b> 또는 퍼센트·주 총량 오프셋을 줍니다. 요일 분포(월·화 많고 금 적은 패턴)는 유지됩니다. <span class="btn gr">초기화</span>로 되돌립니다.</p>
+
+<h3 id="pred-sched">타임보드/스페셜 스케줄</h3>
+<table>
+  <tr><th>항목</th><th>설명</th></tr>
+  <tr><td>유형·날짜·시간</td><td>방송 슬롯. <b>17시(5PM) 이후 방송은 다음 날 분배</b>로 잡힙니다.</td></tr>
+  <tr><td>DB 종류별 비중(%)</td><td>그 슬롯 상품 비중. 합계 100이어야 저장됩니다. 예: 일본어 100, 또는 영어 50 / 톡이즈 50</td></tr>
+  <tr><td>예상 DB수</td><td>비우면 과거 같은 시간대 평균으로 <b>자동 계산</b>. 숫자를 넣으면 그 값 사용(<span class="btn b">수동</span> 표시).</td></tr>
+  <tr><td>광고비(만원)</td><td><b>대행비를 뺀 금액</b>. 계산법은 <a href="#rules">8. 광고비</a></td></tr>
+</table>
+<ul>
+  <li>목록에서 <b>수정</b>/<b>삭제</b>. 지난 스케줄은 <span class="btn gr">지난 스케줄 보기</span>로 펼칩니다. <span class="btn" style="background:#e53935">전체삭제</span>는 모든 스케줄을 지우니 주의.</li>
+  <li>새벽 슬롯은 여러 시간이 한 칸입니다: <b>타임보드 12AM = 00:00~03:59, 4AM = 04:00~07:59</b>(8시부터 1시간 단위) / <b>스페셜 0·2·4시 = 2시간 단위</b>(6시부터 1시간). 새벽 2시 타임보드는 <b>0시(12AM)</b>로 등록합니다.</li>
+  <li>최근 스페셜 집행이 거의 없어 <b>스페셜 예상 DB가 0으로 나올 수 있습니다</b>. 그때는 예상 DB수를 직접 넣으세요.</li>
+</ul>
+
+<h3 id="pred-booking">네이버 부킹 파일로 등록</h3>
+<ol class="steps">
+  <li><span class="btn g">네이버 부킹 파일 올리기</span> 클릭 또는 파일(<code>네이버_부킹_현황_*.xlsx</code>)을 버튼에 끌어다 놓기. 1초 정도 걸립니다.</li>
+  <li>차주 슬롯만 미리보기 표로 나옵니다(<code>월별 부킹현황</code> 시트 = 타임보드, <code>스페셜DA</code> 시트 = 스페셜). 구분(정가·미판·무상·특수)과 광고비(만원)가 자동 계산됩니다.</li>
+  <li><b>빨간 줄 = 확인 필요</b>(정가표와 다른 금액, 특수 등). 내용을 보고 체크하면 그 광고비로 등록. 특수(프로모션·보상)는 원금(만원)을 직접 입력해야 합니다.</li>
+  <li><span class="btn">선택한 슬롯 스케줄로 등록</span> → 이미 있는 스케줄은 <b>광고비만 갱신</b>, 새 슬롯은 <b>영어 100%</b>로 들어가고 <span class="btn" style="background:#c62828">비중 확인</span> 표시가 붙습니다.</li>
+  <li>각 줄 <b>수정</b>에서 실제 상품 비중(일본어·톡이즈 등)을 넣고 저장하면 표시가 사라집니다.</li>
+</ol>
+
+<h3 id="pred-tier">계열별 분배 설정 · 1인 분배 학습</h3>
+<ul>
+  <li><b>계열별 비중(%)</b> — 영어 예상을 0~5계열에 나누는 비율. <b>제2외국어 상위(0~2)/하위(3~5)</b> 비중도 여기서. 바꾸면 <span class="btn">설정 적용</span>.</li>
+  <li><b>1인 분배</b> — 출근 인원(근태 기준)으로 등급(A·B·C·D)별 1인 수량을 계산합니다. 받는 계열: 평일 A 0~5 / B 1~5 / C 3~5 / D 4~5, 휴일 A 0~5 / B 1~5 / C·D 2~5. 평일 D는 C의 70%.</li>
+  <li><b>예상 파일 올려 학습</b> — 손으로 고친 <code>N월 N주 계산 - 예상.xlsx</code>를 올리면 <b>등급 × 요일 × 계열 1인 수량 패턴</b>을 학습해, 다음 주 계산이 그 수량에서 출발합니다. <b>매주 1개씩 올리면 주 단위로 쌓이고</b>(같은 주는 교체), <b>최근 8주</b> 평균을 씁니다. <span class="btn gr">기본값으로</span>는 학습 초기화.</li>
+</ul>
+<div class="box tip">학습 표의 숫자(예: 월요일 A 58)는 "그 요일에 손으로 준 1인 총량 평균"입니다. 칸에 마우스를 올리면 계열별 수량이 보입니다.</div>
+
+<h3 id="pred-down">다운로드 3종</h3>
+<table>
+  <tr><th>버튼</th><th>내용</th></tr>
+  <tr><td><span class="btn g">엑셀 통합 다운로드</span></td><td>예상 표 전체(매체별·계열별·등급별 1인 분배 등)를 한 파일로</td></tr>
+  <tr><td><span class="btn o">주간 예상표 (양식)</span></td><td>기존 <code>N월 N주 계산 - 예상.xlsx</code> 양식(DB 예상안 시트 + D등급) 그대로 값만 채움. 파일명은 월요일 기준 주차</td></tr>
+  <tr><td><span class="btn b">종합 예상 PNG 캡쳐</span></td><td>차주 종합 예상 표 이미지 (메신저 공유용)</td></tr>
+</table>
+
+<h2 id="share">6. DB 예상 탭 (공유 화면)</h2>
+<p>로그인 없이 보이는 화면입니다. <b>종합 / 영어+제2외국어 / 톡이즈</b> 하위 탭으로 차주 일별 예상, 타임보드·스페셜 집행 계획, 매체별 예상, 등급별 1인 예상 분배, 예상 vs 실제(실제 유입을 올린 경우)를 보여줍니다. 차주 예상 탭에서 만든 결과를 <b>동기화해야</b> 다른 사람 화면에 반영됩니다.</p>
+
+<h2 id="ws">7. 근무현황 탭</h2>
+<p>근태보고로 <code>뇌새김 N월 근무현황파일_종합</code>의 <b>종합현황·근무일정</b>을 화면과 엑셀로 재현합니다.</p>
+<ul>
+  <li>근태 글자 변환: 출근·지각·조퇴 = 1, 반차 = 0.5(연두), 오전/오후 결근 = 0.5(주황), 연차·휴가·경조·공가·장기공석 = 파랑, 대체휴무 = 노랑, 결근·퇴사 = 빨강</li>
+  <li>집계: 평일 / 토요 / 휴일(일요일 + 평일 공휴일)</li>
+  <li>표의 <b>날짜 칸을 클릭</b>하면 그날을 휴일로 지정/해제(임시공휴일 등). 근무자가 20% 미만인 평일은 임시공휴일 후보로 안내됩니다.</li>
+  <li>근태파일에서 빠진 사람(퇴사)은 그 달 동안 명단에 남고 빠진 날부터 <code>퇴사</code>로 표시됩니다.</li>
+</ul>
+
+<h3 id="ws-holiday">휴일 근무 준비</h3>
+<ol class="steps">
+  <li><b>휴일근무 명단 붙여넣기</b> — 센터별로 메신저로 받은 신청 명단을 그대로 붙여넣기. 날짜(<code>10월 31일</code>/<code>10/31</code>)·센터명·이름을 자동 인식하고, <code>매니저 : 김OO</code>은 휴일 담당자 칸에 들어갑니다. 출근 체크 / 이 명단으로 교체 / 출근 삭제 중 선택.</li>
+  <li><b>휴일 담당자</b> — 수도권 매니저·중부 매니저·센터장·분배 담당자 확인. 직급·센터는 <b>담당자 명부</b>에서 관리.</li>
+  <li><b>근무 통계 (휴일·평일)</b> — 날짜를 골라 근무일정(특근) vs CMS 근태를 등급·그룹 × 6개 센터로 비교. 숫자가 다르면 빨간 칸(마우스 올리면 이름).</li>
+  <li><span class="btn">출근자 리스트 다운로드</span> — 고른 날짜 출근자를 <code>담당 DB | 센터 | 이름</code> 엑셀로.</li>
+  <li><b>주말근무 보고 문구</b> — 휴일별 그룹 인원·총원·담당자 메신저 보고 문구 → <span class="btn">문구 복사</span>.</li>
+</ol>
+
+<h3 id="ws-files">휴일 파일 준비 (4종)</h3>
+<p>근무 통계에서 날짜를 고른 뒤 <span class="btn o">휴일 파일 준비 (4종 클릭 또는 끌어놓기)</span>에 아래 파일을 <b>한꺼번에</b> 올리면, 그 날짜 기준으로 채워서 <b>같은 파일 이름</b>으로 다시 내려받습니다. 손대지 않은 시트·서식·수식은 그대로입니다.</p>
+<table>
+  <tr><th>파일</th><th>바뀌는 내용</th><th>열면 보이는 시트</th></tr>
+  <tr><td>N월 시간대별 성과</td><td>db수·계약수 3행부터 비움, 센터별·그룹별 B열 날짜 전부, 그룹 시트 = 그 달 근태 명단, 개인별 = 센터 블록별 출근자</td><td>db수</td></tr>
+  <tr><td>휴무 개인별 성과</td><td>마지막 시트를 본보기로 새 날짜 시트(<code>yymmdd</code>) 추가</td><td>새 날짜 시트</td></tr>
+  <tr><td>휴일근무 근태보고</td><td>새 날짜 시트 추가: 날짜, 총원, 그룹별 신청 인원, 특이사항(매니저 출근)</td><td>새 날짜 시트</td></tr>
+  <tr><td>성과보고 양식.txt</td><td>본문의 <code>M/D(요일)</code>을 그 날짜로 전부 교체</td><td>—</td></tr>
+</table>
+<p>모든 시트는 커서 A1, 맨 위로 저장됩니다.</p>
+
+<h2 id="rules">8. 계산 규칙 요약</h2>
+<h4>예상 DB</h4>
+<ul>
+  <li>요일·매체·DB 종류별 최근 평균 + 추세 + 수동 조정. 평일 공휴일 레코드는 요일 평균에서 빼고, 평일 공휴일 예상 = 그 요일 평일 예상 × 0.5</li>
+  <li>타임보드/스페셜 자동 예상: 과거 같은 시간대 평균. 같은 날·시간에 2개 이상 패키지가 동시 집행된 날, 3건 이하인 날은 제외. 그 시간대 기록이 없으면 전체 시간대 평균.</li>
+  <li>오전/오후 배치: 10:00~14:14 유입 = 당일 오후, 14:15 이후 = 다음 날 오전</li>
+</ul>
+<h4>광고비 (스케줄의 광고비 칸, 만원)</h4>
+<div class="formula">구분별 원금
+  정가 : 정가 × 0.7
+  미판 : 부킹 칸 금액 (메모 '미판 N%' = 정가 × (1 − N/100))
+  무상 : 그날 유형 정가 × 0.5  (평일 → 평일 정가, 토·일·공휴일 → 주말 정가)
+  특수(프로모션·보상) : 직접 입력
+대행비 제외 : 타임보드 × 0.8 / 스페셜 × 0.85
+광고비(만원) = 반올림(원금 × 대행비 계수 ÷ 10,000)
+
+예) 타임보드 평일 9시 정가 2,300만 미판 60% → 2,300 × 0.4 × 0.8 = 736만</div>
+<p>정가는 부킹 파일 <code>월별 부킹현황</code>(타임보드)·<code>스페셜DA</code>(스페셜) 시트 각 월 블록의 <b>B열 평일 / C열 주말·공휴일</b>.</p>
+<h4>1인 분배</h4>
+<ul>
+  <li>분배 인원 = 근무현황의 근무일정(특근) 기준. 토·일은 출근 인원, 평일은 기준인원 − 휴무</li>
+  <li>분배량 = 누적 예상 − 누적 분배(일요일·휴무일 유입과 반올림 오차는 다음 근무일로)</li>
+  <li>학습한 수량 패턴에서 출발해 계열별 예상에 맞게 조정(IPF) 후 정수로 반올림</li>
+</ul>
+
+<h2 id="faq">9. 자주 생기는 문제</h2>
+<table>
+  <tr><th>증상</th><th>원인 / 해결</th></tr>
+  <tr><td>탭이 DB 예상 하나만 보임</td><td>로그인 안 됨 → 우측 상단 로그인</td></tr>
+  <tr><td>동기화 누르니 토큰 입력창</td><td>이 브라우저에 토큰 없음 → <a href="#setup">1. 준비</a>의 토큰 넣기</td></tr>
+  <tr><td>"토큰이 유효하지 않습니다"</td><td>토큰 만료·삭제 → GitHub에서 새로 만들어 다시 입력</td></tr>
+  <tr><td>"원격에 더 최신 버전" 창</td><td>다른 PC에서 먼저 올림 → <a href="#sync">동기화</a> 경고 참고</td></tr>
+  <tr><td>차주 날짜가 이상함</td><td>① 예상 기준 마지막 일자가 고정돼 있음 → <a href="#pred-cutoff">자동으로</a> ② DB가 최신이 아님 → 데이터 업로드 창의 <b>지금 불러오기</b> 또는 직접 업로드</td></tr>
+  <tr><td>헤더에 "공용폴더 권한 허용"</td><td>브라우저를 다시 켜서 크롬이 권한을 다시 묻는 상태 → 한 번 클릭해서 허용</td></tr>
+  <tr><td>공용폴더 오류 표시</td><td>Y: 드라이브(공용폴더) 연결이 끊김 → 탐색기에서 Y: 드라이브가 열리는지 확인 후 <b>지금 불러오기</b></td></tr>
+  <tr><td>1인 분배가 비어 있음</td><td>근태보고 미업로드 또는 다른 달 근태 → 최신 근태 업로드</td></tr>
+  <tr><td>스케줄 예상 DB가 0</td><td>그 유형·시간대 과거 기록이 없음(특히 스페셜) → 예상 DB수 직접 입력</td></tr>
+  <tr><td>스케줄 저장 안 됨(알림)</td><td>날짜 빈칸 또는 비중 합계 ≠ 100</td></tr>
+  <tr><td>부킹 파일 빨간 줄이 많음</td><td>정가표와 다른 금액·특수 → 내용 확인 후 체크, 특수는 금액 입력</td></tr>
+  <tr><td>페이지가 오래 "불러오는 중"</td><td>데이터가 커서 첫 로딩에 수십 초 걸릴 수 있음. 계속되면 새로고침</td></tr>
+  <tr><td>화면이 예전 그대로(새 기능이 안 보임)</td><td>브라우저 캐시 → <code>Ctrl + F5</code></td></tr>
+</table>
+
+<h2 id="admin">10. 관리자용 (유지보수)</h2>
+<table>
+  <tr><th>코드</th><td>GitHub <code>wminfobin-byte/wmdbpick</code> — <code>index.html</code> 한 파일(빌드 없음). main에 올리면 1~2분 뒤 GitHub Pages에 자동 반영</td></tr>
+  <tr><th>데이터</th><td>같은 레포의 <code>data.json</code>(압축). 동기화할 때마다 커밋이 쌓입니다(<code>data: 날짜 시각</code>). 잘못 덮어썼으면 이전 커밋의 <code>data.json</code>으로 되돌릴 수 있습니다.</td></tr>
+  <tr><th>설계 문서</th><td>레포의 <code>CLAUDE.md</code> — 함수·계산 규칙·양식 셀 위치가 정리돼 있습니다. Claude Code로 수정할 때 자동으로 읽힙니다.</td></tr>
+  <tr><th>양식 파일</th><td><code>yesang_template.xlsx</code> = 주간 예상표 양식. 양식을 바꾸면 코드의 셀 주소도 같이 고쳐야 합니다.</td></tr>
+  <tr><th>업무 엑셀</th><td>부킹·성과·근태 등 업무 파일은 <code>.gitignore</code>로 레포에 안 올라갑니다(공개 레포).</td></tr>
+</table>
+<div class="box danger"><b>매년 할 일 — 공휴일 갱신</b><br>
+<code>index.html</code>의 <code>KR_HOLIDAYS</code>에 그해 공휴일(대체공휴일·선거일 포함)을 추가해야 합니다. <b>현재 2027년까지 들어 있으니 2027년 하반기에 2028년을 추가</b>하세요. 임시공휴일이 새로 지정되면 그때도 추가합니다. 빠지면 평일 공휴일이 평일로 계산돼 예상이 크게 틀립니다. 근무현황 탭은 날짜 칸 클릭으로 임시 지정할 수 있지만, 차주 예상은 이 목록을 따릅니다.</div>
+<div class="box warn"><b>공개 레포 주의</b> — 이 페이지와 <code>index.html</code>은 누구나 볼 수 있습니다. 비밀번호·토큰·고객 정보를 코드나 문서에 넣지 마세요.</div>
+
+</main>
+</div>
+</body>
+</html>
